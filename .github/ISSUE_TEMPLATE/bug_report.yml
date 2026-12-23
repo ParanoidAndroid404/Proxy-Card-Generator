@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in the program does not work as it should
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. Please do not attach copyrighted artwork or card scans; a
+        description or an invented example is enough.
+  - type: input
+    id: version
+    attributes:
+      label: Program version
+      description: Help › About shows it.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options:
+        - Setup (installer)
+        - Portable zip
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Step by step, so the problem can be repeated.
+      placeholder: |
+        1. Open the sample project
+        2. Select the second card
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log or error report
+      description: >
+        Help › Open Log Folder, then drag the newest crash-….txt or app.log here. The file can
+        contain file paths with your Windows user name; look through it first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I am using the latest release
+          required: true
+        - label: I searched the existing issues
+          required: true

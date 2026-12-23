@@ -1,0 +1,102 @@
+# Tests the finished download on clean Windows machines, then prepares a DRAFT release.
+#
+# The program is built elsewhere. Its three release files arrive on the temporary branch
+# "release-upload" (folder "release"). This workflow checks them, installs and runs them on
+# Windows Server and on Windows 11, and only then attaches them to a draft release. A person
+# reviews the draft and publishes it. The temporary branch is deleted afterwards.
+name: Release check
+
+on:
+  push:
+    branches: [release-upload]
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    name: Install and run (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the checksums
+        shell: pwsh
+        working-directory: release
+        run: |
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Format-List | Out-String).Trim()
+          foreach ($line in Get-Content SHA256SUMS.txt) {
+            $hash, $name = $line -split "  ", 2
+            if ((Get-FileHash $name -Algorithm SHA256).Hash -ne $hash) { throw "$name does not match its checksum" }
+            Write-Host "ok  $name"
+          }
+      - name: Install, run the self-test, uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release\*-Setup.exe | Select-Object -First 1
+          $quiet = "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
+          $i = Start-Process $setup.FullName -ArgumentList ($quiet + "/CURRENTUSER") -Wait -PassThru
+          if ($i.ExitCode -ne 0) { throw "Setup failed ($($i.ExitCode))" }
+          $dir = "$env:LOCALAPPDATA\Programs\Proxy Card Generator"
+          $p = Start-Process "$dir\ProxyCardGenerator.exe" -ArgumentList "--self-test", "installed.json" -Wait -PassThru
+          Get-Content installed.json
+          if ($p.ExitCode -ne 0) { throw "Self-test failed after installing" }
+          $u = Start-Process "$dir\unins000.exe" -ArgumentList $quiet -Wait -PassThru
+          Start-Sleep 5
+          if ($u.ExitCode -ne 0 -or (Test-Path "$dir\ProxyCardGenerator.exe")) { throw "Uninstalling failed" }
+      - name: Open the window and keep it running
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-ChildItem release\*-Portable.zip | Select-Object -First 1).FullName portable
+          $exe = (Get-ChildItem portable -Recurse -Filter ProxyCardGenerator.exe | Select-Object -First 1).FullName
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { throw "The program closed by itself ($($p.ExitCode))" }
+          $p.Refresh()
+          Write-Host "Window title: $($p.MainWindowTitle)"
+          Stop-Process $p
+          $crash = Get-ChildItem "$env:LOCALAPPDATA\ProxyCardGenerator\logs\crash-*.txt" -ErrorAction SilentlyContinue
+          if ($crash) { Get-Content $crash; throw "The program reported an error" }
+          $t = Start-Process $exe -ArgumentList "--self-test", "portable.json" -Wait -PassThru
+          if ($t.ExitCode -ne 0) { Get-Content portable.json; throw "The portable program's self-test failed" }
+
+  draft:
+    name: Draft release (not public until someone presses Publish)
+    needs: try
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the files and create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd release
+          sha256sum --check SHA256SUMS.txt
+          test "$(ls | wc -l)" -eq 3
+          version="$(ls ./*-Setup.exe | sed -E 's/.*-v([0-9.]+)-Windows.*/\1/')"
+          {
+            echo "What is in this version: [changelog](https://github.com/$REPO/blob/main/CHANGELOG.md)."
+            echo "How to install it: [installation guide](https://github.com/$REPO/blob/main/docs/installation.md)."
+            echo
+            echo "Windows SmartScreen asks once, because the program is not code-signed: **More info**, then **Run anyway**."
+            echo
+            echo "SHA-256 checksums:"
+            echo
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } > ../notes.md
+          gh release create "v$version" ./*-Setup.exe ./*-Portable.zip SHA256SUMS.txt --repo "$REPO" --target main \
+            --draft --title "Proxy Card Generator $version" --notes-file ../notes.md

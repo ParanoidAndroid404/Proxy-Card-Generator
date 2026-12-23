@@ -1,0 +1,54 @@
+name: Printing or export problem
+description: Wrong size, missing marks, export errors, PDF or image problems
+title: "[Print] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most size problems come from the print dialog scaling the page. Please print the
+        **Calibration Page** at Actual size (100%) first; the printing guide explains how.
+  - type: input
+    id: version
+    attributes:
+      label: Program version
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: export
+    attributes:
+      label: Which export?
+      options:
+        - PDF
+        - Page images (PNG)
+        - Card images (PNG)
+        - Calibration page
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: Sheet settings
+      description: Paper, quality, bleed, margin, cut marks.
+      placeholder: "Letter, 300 DPI, bleed 1/16 in, margin 0.25 in, cut marks on"
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer and the program you printed from
+      placeholder: "Brother HL-L3270, printed from Adobe Acrobat Reader at Actual size"
+  - type: input
+    id: measured
+    attributes:
+      label: Measured size of a card on the calibration page
+      description: It should be 2.50 × 3.50 in (63.5 × 88.9 mm).
+      placeholder: "62.0 × 87.0 mm"
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: A photo of the printed page next to a ruler helps. Please use invented cards or the sample project in pictures.
+    validations:
+      required: true

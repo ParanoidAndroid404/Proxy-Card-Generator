@@ -1,0 +1,55 @@
+name: Installation problem
+description: Downloading, installing, starting or uninstalling does not work
+title: "[Install] "
+labels: ["bug"]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: Which file did you download?
+      placeholder: "Proxy-Card-Generator-v1.1.0-Windows-x64-Setup.exe"
+    validations:
+      required: true
+  - type: dropdown
+    id: checksum
+    attributes:
+      label: Did the checksum match SHA256SUMS.txt?
+      description: docs/installation.md shows how to check.
+      options:
+        - "Yes"
+        - "No"
+        - I have not checked
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 10 22H2, 64-bit"
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - Downloading
+        - Windows SmartScreen or antivirus
+        - During setup
+        - Starting the program
+        - Uninstalling or updating
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The exact message helps most. For antivirus warnings, give the product and the detection name.
+    validations:
+      required: true
+  - type: textarea
+    id: selftest
+    attributes:
+      label: Self-test report (if the program is installed but does not start)
+      description: docs/troubleshooting.md shows how to run the self-test. Paste the report here.
+      render: json
