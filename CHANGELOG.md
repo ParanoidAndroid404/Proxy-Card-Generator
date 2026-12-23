@@ -23,5 +23,5 @@ First public release.
 ### Known issues
 
 - Not code-signed: Windows SmartScreen warns on first run.
-- Tested on Windows 10 (version 22H2). It is built for Windows 11 too, but that has not been tested yet.
+- Tested on Windows 10 (version 22H2). On Windows 11, installing, the built-in self-test, opening the window and uninstalling were checked on a clean ARM machine; the full test run has only been done on Windows 10.
 - Right-to-left and complex scripts are not shaped correctly in card text.

@@ -74,7 +74,7 @@ Everything on this page is in the current release. Ideas that are not built yet 
 
 ## Known limits
 
-- Windows only (10 and 11, 64-bit). Tested on Windows 10 (version 22H2). It is built for Windows 11 too, but that has not been tested yet.
+- Windows only (10 and 11, 64-bit). Tested on Windows 10 (version 22H2). On Windows 11, installing, the built-in self-test, opening the window and uninstalling were checked on a clean ARM machine; the full test run has only been done on Windows 10.
 - One card layout. Cards have one face; two-sided cards are not supported.
 - The symbols, colors and card layout are fixed; you can replace the symbols' pictures.
 - Right-to-left and complex scripts are not shaped correctly in card text.

@@ -58,7 +58,7 @@ Every card in these pictures is invented and its artwork is generated.
    because the program is not code-signed: choose **More info**, then **Run anyway**.
 3. Start **Proxy Card Generator** from the Start menu.
 
-Tested on Windows 10 (version 22H2). It is built for Windows 11 too, but that has not been tested yet.
+Tested on Windows 10 (version 22H2). On Windows 11, installing, the built-in self-test, opening the window and uninstalling were checked on a clean ARM machine; the full test run has only been done on Windows 10.
 
 Prefer not to install? Download the file ending in **`Portable.zip`**, unzip it anywhere and run
 `ProxyCardGenerator.exe`. To check a download against `SHA256SUMS.txt`, see
